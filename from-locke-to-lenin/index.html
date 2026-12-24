@@ -44,7 +44,8 @@ img{max-width:100%;display:block}
 @media (min-width:760px){.hero h1{max-width:none}}
 .hero p{font:700 min(1.3rem,5.200vw)/1.25 var(--f);margin:.45rem 0 0}
 .train{animation:arrive 2.4s cubic-bezier(.16,.8,.3,1) both}
-@keyframes arrive{from{transform:translateX(-820px)}to{transform:none}}
+@keyframes arrive{from{transform:translateX(var(--from,-820px))}to{transform:none}}
+@media (min-width:1201px){.hero svg{left:50%;right:auto;width:1200px;margin-left:-600px;overflow:visible}.train{--from:-1500px}}
 body.playing .hero{display:none}
 .pop{display:block;background:var(--l3);color:#fff;text-align:center;text-wrap:balance;text-decoration:none;font:700 1.02rem/1.4 var(--f);padding:.85rem 1rem .75rem}
 .pop b{display:block;font:900 1.25rem/1.2 var(--f);text-decoration:underline;text-underline-offset:.2em;margin-bottom:.15rem}
@@ -54,9 +55,9 @@ body.playing .pop{display:none}
 <header class="hero">
   <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient></defs>
-    <rect width="1200" height="600" fill="url(#sky)"/>
+    <rect x="-1200" width="3600" height="600" fill="url(#sky)"/>
     <circle cx="668" cy="352" r="128" style="fill:var(--sun)"/>
-    <path d="M0 420C140 350 250 366 360 392S590 356 720 384 980 330 1200 404V600H0Z" style="fill:var(--hill1)"/>
+    <path id="h1" d="M0 420C140 350 250 366 360 392S590 356 720 384 980 330 1200 404V600H0Z" style="fill:var(--hill1)"/><use href="#h1" transform="matrix(-1 0 0 1 0 0)"/><use href="#h1" transform="matrix(-1 0 0 1 2400 0)"/>
     <!-- a domed hall, a mill and a Russian church: from Locke to Lenin -->
     <g style="fill:var(--town)">
       <path d="M118 446V404H176V446ZM186 446V384L214 362L242 384V446Z"/>
@@ -71,10 +72,10 @@ body.playing .pop{display:none}
     </g>
     <g style="fill:var(--townl)"><path d="M308 382H316V446H308ZM330 382H338V446H330ZM352 382H360V446H352ZM374 382H382V446H374ZM396 382H404V446H396ZM418 382H426V446H418ZM532 410H546V426H532ZM566 410H580V426H566ZM600 410H614V426H600ZM634 410H648V426H634ZM822 372H834V402H822ZM776 392H784V414H776ZM872 392H880V414H872Z"/></g>
     <g style="fill:var(--smoke)"><circle cx="546" cy="284" r="11"/><circle cx="560" cy="274" r="14"/><circle cx="592" cy="262" r="13"/><circle cx="609" cy="252" r="17"/><circle cx="633" cy="246" r="15"/><circle cx="653" cy="244" r="10"/><circle cx="652" cy="294" r="10"/><circle cx="667" cy="286" r="13"/><circle cx="686" cy="282" r="10"/></g>
-    <path d="M0 470C170 418 330 440 470 446S790 424 930 440 1120 424 1200 436V600H0Z" style="fill:var(--hill2)"/>
+    <path id="h2" d="M0 470C170 418 330 440 470 446S790 424 930 440 1120 424 1200 436V600H0Z" style="fill:var(--hill2)"/><use href="#h2" transform="matrix(-1 0 0 1 0 0)"/><use href="#h2" transform="matrix(-1 0 0 1 2400 0)"/>
     <!-- viaduct -->
-    <path d="M0 505H1200V600H0ZM-40 600V558A40 40 0 0 1 40 558V600ZM64 600V558A40 40 0 0 1 144 558V600ZM168 600V558A40 40 0 0 1 248 558V600ZM272 600V558A40 40 0 0 1 352 558V600ZM376 600V558A40 40 0 0 1 456 558V600ZM480 600V558A40 40 0 0 1 560 558V600ZM584 600V558A40 40 0 0 1 664 558V600ZM688 600V558A40 40 0 0 1 768 558V600ZM792 600V558A40 40 0 0 1 872 558V600ZM896 600V558A40 40 0 0 1 976 558V600ZM1000 600V558A40 40 0 0 1 1080 558V600ZM1104 600V558A40 40 0 0 1 1184 558V600Z" fill-rule="evenodd" style="fill:var(--stone)"/>
-    <rect y="499" width="1200" height="6" style="fill:var(--rail)"/>
+    <path id="h3" d="M0 505H1200V600H0ZM0 600V518A40 40 0 0 1 40 558V600ZM64 600V558A40 40 0 0 1 144 558V600ZM168 600V558A40 40 0 0 1 248 558V600ZM272 600V558A40 40 0 0 1 352 558V600ZM376 600V558A40 40 0 0 1 456 558V600ZM480 600V558A40 40 0 0 1 560 558V600ZM584 600V558A40 40 0 0 1 664 558V600ZM688 600V558A40 40 0 0 1 768 558V600ZM792 600V558A40 40 0 0 1 872 558V600ZM896 600V558A40 40 0 0 1 976 558V600ZM1000 600V558A40 40 0 0 1 1080 558V600ZM1104 600V558A40 40 0 0 1 1184 558V600Z" fill-rule="evenodd" style="fill:var(--stone)"/><use href="#h3" transform="matrix(-1 0 0 1 0 0)"/><use href="#h3" transform="matrix(-1 0 0 1 2400 0)"/>
+    <rect id="h4" y="499" width="1200" height="6" style="fill:var(--rail)"/><use href="#h4" transform="matrix(-1 0 0 1 0 0)"/><use href="#h4" transform="matrix(-1 0 0 1 2400 0)"/>
     <!-- the train: one carriage for each part of the course -->
     <g class="train">
       <g style="fill:var(--sun)" opacity=".95"><circle cx="836" cy="404" r="12"/><circle cx="816" cy="392" r="17"/><circle cx="788" cy="386" r="21"/><circle cx="754" cy="384" r="17"/><circle cx="728" cy="386" r="11"/></g>
