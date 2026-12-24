@@ -204,7 +204,8 @@ html.big .stop{grid-template-columns:2.5rem minmax(0,1fr)} html.big .stop img{di
 .bar{display:flex;align-items:center;gap:.7rem;background:var(--c);color:#fff;margin:0 -1rem;padding:.55rem 1rem}
 .bar button{background:none;border:2px solid rgba(255,255,255,.75);color:#fff;min-height:2.6rem;padding:.45rem .75rem .35rem;border-radius:.55rem;font:700 1rem/1.1 var(--f);flex:none}
 .bar .mus{position:relative;width:2.6rem;padding:0;font-size:1.25rem}
-.bar .mus.off::after{content:"";position:absolute;left:16%;right:16%;top:calc(50% - 1.5px);border-top:3px solid #fff;transform:rotate(-45deg)}
+.bar .mus svg{display:block;width:1.55rem;height:1.55rem;margin:0 auto}
+.bar .mus:not(.off) .sl{display:none}
 .bar .dn{flex:1;font:900 clamp(1rem,4.9vw,1.2rem)/1.12 var(--f);padding-top:.12rem}
 .prog{display:flex;flex-direction:column;gap:.55rem;margin:.9rem 0 0}
 .prog span{font:700 1rem/1 var(--f)}
@@ -213,15 +214,20 @@ html.big .stop{grid-template-columns:2.5rem minmax(0,1fr)} html.big .stop img{di
 .meter i{position:relative;width:.72rem;height:.72rem;border-radius:50%;background:var(--bg);border:.17rem solid var(--rule)}
 .meter i.on{background:var(--c);border-color:var(--c)}
 .meter i.now{width:1.1rem;height:1.1rem;border:.25rem solid var(--c)}
-.kick{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .6rem;margin:1.15rem 0 .35rem}
+.kick,.tags{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .6rem}
+.kick{margin:1.1rem 0 .95rem}
 .kick span{font:900 1.02rem/1 var(--f);padding:.42rem .7rem .3rem;border-radius:.45rem}
 .kick .tag{background:var(--c);color:#fff}
 .kick .again{color:var(--bad);background:var(--badbg)}
-.do{margin:0 0 .95rem;font-size:1.04rem;line-height:1.4;color:var(--ink2)}
+.do{margin:0;font-size:1.04rem;line-height:1.4;color:var(--ink2);padding-top:.1rem}
 .head,.ask{font:700 1.36rem/1.35 var(--f);margin:.1rem 0 1.05rem;text-wrap:pretty}
 .ask{font-size:1.28rem}
-.gap{display:inline-block;min-width:4.4rem;border-bottom:.2rem solid currentColor;text-align:center;padding:0 .25rem;line-height:1.1}
+.gap{display:inline-grid;min-width:4.4rem;border-bottom:.2rem solid currentColor;text-align:center;padding:0 .25rem;line-height:1.1}
 .gap.full{color:var(--ok)}
+/* things stacked in one spot: the spot is always as big as its biggest one */
+.gap>*,.stk>*{grid-area:1/1}
+.stk{display:grid}
+.ghost{visibility:hidden}
 .look{margin:0 0 1rem}
 .look button{display:block;width:100%;padding:0;border:2px solid var(--rule);border-radius:.6rem;background:#fff;overflow:hidden}
 .look img{margin:0 auto;max-height:56vh;width:auto}
@@ -238,26 +244,34 @@ ol.clues{list-style:none;counter-reset:c;padding-left:1.05rem;display:grid;gap:.
 .opt{display:flex;align-items:flex-start;gap:.75rem;width:100%;min-height:3.3rem;text-align:left;font:400 1.15rem/1.35 var(--f);background:var(--bg);border:2px solid var(--ink);border-radius:.7rem;padding:.85rem .9rem .7rem}
 @media (hover:hover){.opt:not(:disabled):hover{background:var(--panel)}}
 .opt:not(:disabled):active{transform:translateY(2px)}
+@media (max-width:640px){.opts{gap:.55rem}.opt{min-height:3.1rem;padding:.7rem .85rem .56rem}.kick{margin:.9rem 0 .75rem}.head,.ask{margin-bottom:.85rem}.prog{margin-top:.75rem}}
 .opt .k{flex:none;display:grid;place-items:center;width:1.7rem;height:1.7rem;margin-top:-.16rem;border-radius:50%;background:var(--c);color:#fff;font:900 1rem/1 var(--f);padding-top:.12rem}
 .opt.mid{justify-content:center;text-align:center;align-items:center}
 .opt.huge{font:900 1.45rem/1 var(--f);min-height:3.9rem}
 .opt:disabled{cursor:default;color:var(--ink2);border-color:var(--rule)}
 .opt:disabled .k{background:var(--ink2);color:var(--bg)}
-.opt.right:disabled{color:var(--ok);border-color:var(--ok);background:var(--okbg);font-weight:700}
+.opt.right:disabled{color:var(--ok);border-color:var(--ok);background:var(--okbg);box-shadow:0 0 0 2px var(--ok)}
 .opt.right:disabled .k{background:var(--ok)}
-.opt.wrong:disabled{color:var(--bad);border-color:var(--bad);background:var(--badbg);text-decoration:line-through;text-decoration-thickness:2px}
+.opt.wrong:disabled{color:var(--bad);border-color:var(--bad);background:var(--badbg)}
+.opt.wrong:disabled>span:not(.k,.lab),.opt.lie>span:not(.k,.lab){text-decoration:line-through;text-decoration-thickness:2px}
+.opts.lies .opt.wrong>span{text-decoration:none!important}
 .opt.wrong:disabled .k{background:var(--bad)}
+/* labels sit on the edge of a box, so adding one never moves anything */
+.opt{position:relative}
+.opt .lab{position:absolute;top:-.74rem;right:.7rem;font:900 1rem/1 var(--f);padding:.26rem .5rem .14rem;border-radius:.4rem;background:var(--ink2);color:var(--bg)}
+.opt .lab.ok{background:var(--ok)}
+.opt .lab.no{background:var(--bad)}
+.opts.far{gap:1rem}
+.opts.steps .opt .k{background:none;box-shadow:inset 0 0 0 2px var(--rule)}
+.opts.steps .opt.right:disabled .k{background:var(--ok);box-shadow:none}
+.opt.yes{animation:yes .5s ease-out}
+@keyframes yes{0%,55%{border-color:var(--ok);background:var(--okbg);box-shadow:0 0 0 2px var(--ok)}}
 .card{background:var(--panel);border-radius:.7rem;padding:.95rem 1.05rem .8rem;margin:0 0 1rem;min-height:5.8rem;display:flex;flex-direction:column;gap:.4rem}
 .card .n{font:700 1rem/1.2 var(--f);color:var(--ink2)}
 .card .tx{font:700 1.28rem/1.32 var(--f)}
-.card .fix,.hint{font:700 1.02rem/1.3 var(--f);color:var(--bad)}
-.hint{margin:-.5rem 0 .55rem;min-height:1.35rem}
-.card.in{animation:deal .2s ease-out both}
+.card .fix{font:700 1.02rem/1.2 var(--f);color:var(--bad)}
+.card .in{animation:deal .22s ease-out both}
 @keyframes deal{from{transform:translateX(1.2rem);opacity:0}to{transform:none;opacity:1}}
-.placed{list-style:none;margin:0 0 1rem;padding:0;counter-reset:n;display:grid;gap:.2rem}
-.placed li{counter-increment:n;display:flex;gap:.7rem;padding:.5rem 0;font-size:1.13rem;line-height:1.35}
-.placed li::before{content:counter(n);flex:none;display:grid;place-items:center;width:1.7rem;height:1.7rem;margin-top:-.16rem;border-radius:50%;background:var(--ok);color:var(--bg);font:900 1rem/1 var(--f);padding-top:.12rem}
-.placed:empty{display:none}
 .opt.shake{animation:shake .28s both;border-color:var(--bad);color:var(--bad)}
 @keyframes shake{20%{transform:translateX(-5px)}50%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
 .fb{margin:1.2rem 0 0;border-radius:.9rem;padding:1rem 1.1rem 1.1rem;display:flex;flex-direction:column;gap:.55rem;background:var(--okbg)}
@@ -267,16 +281,18 @@ ol.clues{list-style:none;counter-reset:c;padding-left:1.05rem;display:grid;gap:.
 .fb .sig svg{width:1.75rem;height:1.75rem;flex:none;margin-top:-.15rem}
 .fb p{margin:0;font-size:1.16rem;line-height:1.45}
 .fb .note{font-size:1rem}
+.fb .ans b{font-weight:900}
+.fb .go{scroll-margin-bottom:1.3rem}
+.fb{scroll-margin-top:.5rem}
 .fb .go{margin-top:.35rem}
 #zoom{position:fixed;inset:0;z-index:9;background:#1B0C20;overflow:auto;padding:3.9rem 0 1rem}
 #zoom img{width:max(100%,46rem);max-width:none}
 #zoom button{position:fixed;top:.6rem;right:.7rem;background:#fff;color:#2A1230;border:0;border-radius:.6rem;font:900 1.05rem/1 var(--f);min-height:2.7rem;padding:.7rem 1rem .55rem}
 </style>
 <main id="play" hidden>
-  <div class="bar"><button id="backBtn" type="button">Stops</button><span class="dn" id="stopName"></span><button class="mus" id="musBar" type="button" aria-label="Music on or off">&#9834;</button></div>
+  <div class="bar"><button id="backBtn" type="button">Stops</button><span class="dn" id="stopName"></span><button class="mus" id="musBar" type="button" aria-label="Music on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M9 17.500V6.200L19 4V15.300"/><circle cx="6.400" cy="17.500" r="2.600" fill="currentColor" stroke="none"/><circle cx="16.400" cy="15.300" r="2.600" fill="currentColor" stroke="none"/><g class="sl" stroke-linecap="round"><path d="M3.500 3L21 20.500" style="stroke:var(--c)" stroke-width="7"/><path d="M3.500 3L21 20.500"/></g></svg></button></div>
   <div class="prog"><span id="count"></span><div class="meter" id="meter" aria-hidden="true"></div></div>
-  <div class="kick" id="kick"></div>
-  <p class="do" id="doLine"></p>
+  <div class="kick"><div class="tags" id="kick"></div><p class="do" id="doLine"></p></div>
   <div id="taskBody"></div>
   <div class="fb" id="fb" hidden aria-live="polite"></div>
 </main>
@@ -895,7 +911,11 @@ const typo = s => String(s).replace(/\. \. \./g, '.\u00a0.\u00a0.').replace(/(\w
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = typo(txt); return e; };
 const btn = (cls, txt, fn) => { const b = el('button', cls, txt); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; };
 const pic = id => { const i = document.createElement('img'); i.src = PIX[LOOK[id].pic]; i.alt = ''; i.style.objectPosition = LOOK[id].pos; return i; };
-const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+/* The answers to a question are mixed one time and then stay put. Leaving and coming back, or reloading, never moves them.
+   Each round keeps its own mixing number (R.s). A second try gets a new mix, so nobody can pass it by remembering "it was C." */
+let roll = Math.random;
+const dice = seed => { let a = fnv(seed); return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(roll() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const early = d => !!d.wait && new Date() < new Date(...d.wait.until); // a stop says "wait" until its lessons are taught
 const waitLine = (d, long) => 'We ' + d.wait.verb + ' this' + (long ? ' in class' : '') + ' the week of ' + d.wait.week + (long ? '. Save it until then.' : '.');
 const stopBy = id => STOPS.find(d => d.id === id);
@@ -903,8 +923,9 @@ const stopBy = id => STOPS.find(d => d.id === id);
 /* ---------- saved state ---------- */
 const fresh = () => ({ v: 1, name: '', d: {}, runs: {}, ms: 0, snd: true, mus: true, big: false, fin: 0 });
 let S = fresh(), R = null, t0 = 0;
-function load() { try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && o.v === 1) return Object.assign(fresh(), o); } catch (e) {} return null; }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+let seen = null; // the saved game as this tab last saw it
+function load() { try { seen = localStorage.getItem(KEY); const o = JSON.parse(seen || 'null'); if (o && o.v === 1) return Object.assign(fresh(), o); } catch (e) {} return null; }
+function save() { try { const t = JSON.stringify(S); localStorage.setItem(KEY, t); seen = t; } catch (e) {} }
 const allReg = () => REG.every(d => S.d[d.id]);
 const allDone = () => STOPS.every(d => S.d[d.id]);
 /* Each round is saved on its own: 'enl' is Round 1 of the Enlightenment, 'enl.2' is Round 2, 'enl.3' is Round 3.
@@ -1004,9 +1025,19 @@ function musicToggle() { S.mus = !S.mus; save(); if (S.mus) Music.start(); music
 document.addEventListener('click', () => { if (S.mus && !document.hidden) { Music.start(); if (AC && AC.state !== 'running') AC.resume(); } }, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden) Music.stop(); else if (S.mus && AC) Music.start(); });
 
+/* ---------- quick second taps ----------
+   A fast double tap lands on whatever just came up under the finger. So for a moment after the screen changes, taps do nothing. */
+let holdTo = 0;
+const hold = ms => { holdTo = performance.now() + (ms || 350); };
+document.addEventListener('click', e => { if (e.isTrusted && performance.now() < holdTo) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /* ---------- screens ---------- */
 const SCREENS = ['home', 'intro', 'play', 'done', 'final', 'check'];
-function show(id) { SCREENS.forEach(s => { $('#' + s).hidden = s !== id; }); document.body.classList.toggle('playing', id !== 'home'); window.scrollTo(0, 0); }
+function show(id) {
+  SCREENS.forEach(s => { $('#' + s).hidden = s !== id; }); document.body.classList.toggle('playing', id !== 'home'); window.scrollTo(0, 0); hold();
+  try { if (id === 'play') sessionStorage.setItem(KEY + '.at', rk(R.id, R.rd)); else sessionStorage.removeItem(KEY + '.at'); } catch (e) {} // a reload comes back to the same question
+}
 function tint(id) { const st = document.body.style; if (id) { st.setProperty('--c', color(stopBy(id))); st.setProperty('--goink', '#fff'); } else { st.removeProperty('--c'); st.removeProperty('--goink'); } }
 
 function drawHome() {
@@ -1024,7 +1055,7 @@ function drawHome() {
     b.disabled = locked;
     let st = d.rounds.flat().length + ' questions';
     if (locked) st = 'Opens after Round 1 of stops 1 to ' + (N - 1);
-    else if (run) st = run.pass ? 'On second tries' : 'On question ' + (run.pos + 1) + ' of ' + run.list.length;
+    else if (run) st = run.pass ? 'On second tries' : 'On question ' + Math.min(run.pos + (run.ans ? 2 : 1), run.list.length) + ' of ' + run.list.length;
     else if (rec) st = 'Score ' + pct(stopScore(d)) + '%';
     const meta = el('span', 'meta'); meta.append(pips(d), el('span', 'st', st));
     const t = el('span'); t.append(el('span', 'nm', d.name), el('span', 'tp', d.topic + (early(d) ? '. ' + waitLine(d) : '')), meta);
@@ -1065,8 +1096,8 @@ function openStop(id) { // the stop's picture and its three rounds. A round in p
 function startRound(id, i) {
   const k = rk(id, i);
   R = S.runs[k] || { id, rd: i, pass: 0, list: stopBy(id).rounds[i].map((_, q) => q), pos: 0, missed: [], r: 0, n: 0 };
-  R.rd = i; S.runs[k] = R; save(); tint(id);
-  show('play'); drawTask();
+  R.rd = i; R.s = R.s || 1 + Math.floor(Math.random() * 1e9); S.runs[k] = R; save(); tint(id);
+  show('play'); if (R.ans) advance(); else drawTask(); // the last question was answered already: go on to the next one
 }
 function drawTask() {
   const d = stopBy(R.id), task = d.rounds[R.rd][R.list[R.pos]];
@@ -1079,30 +1110,32 @@ function drawTask() {
   $('#doLine').textContent = KICK[kind][1];
   const body = $('#taskBody'); body.replaceChildren();
   const fb = $('#fb'); fb.hidden = true; fb.replaceChildren();
-  t0 = Date.now();
+  t0 = Date.now(); hold(); roll = dice(R.s + '|' + R.list[R.pos] + '|' + R.pass);
   DRAW[task.t](task, body, (clean, right, total, line) => verdict(task, clean, right, total, line));
   window.scrollTo(0, 0);
 }
 function verdict(task, clean, right, total, line) {
+  if (R.pass === 0) { R.r += right; R.n += total; }
+  if (!clean) R.missed.push(R.list[R.pos]);
+  R.ans = 1; save(); hold(); // counted now, so leaving before "Next question" can't undo it
   tone(clean ? 'ok' : 'bad');
   const fb = $('#fb'); fb.replaceChildren(); fb.className = 'fb' + (clean ? '' : ' bad');
   const sig = el('div', 'sig'); sig.innerHTML = clean ? '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="currentColor"/><path d="M8 14.500L12.200 18.700 20 10.500" fill="none" stroke="var(--okbg)" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="currentColor"/><path d="M9.500 9.500L18.500 18.500M18.500 9.500L9.500 18.500" fill="none" stroke="var(--badbg)" stroke-width="3.200" stroke-linecap="round"/></svg>';
   sig.append(el('span', '', clean ? 'Correct' : 'Not quite')); fb.append(sig);
   if (line) fb.append(el('p', '', line));
+  if (!clean && (task.t === 'mc' || task.t === 'cloze')) { const p = el('p', 'ans', 'The answer: '); p.append(el('b', '', task.a)); fb.append(p); } // on a phone the green box can be off the screen
   fb.append(el('p', '', task.y));
-  if (!clean) fb.append(el('p', 'note', 'You will see this question again at the end of the round.'));
-  const last = R.pos === R.list.length - 1 && clean && R.missed.length === 0;
+  if (!clean) fb.append(el('p', 'note', 'You will see this one again later.'));
+  const last = R.pos === R.list.length - 1 && R.missed.length === 0;
   const go = el('button', 'go', last ? 'Finish this round' : 'Next question'); go.type = 'button'; go.id = 'nextBtn';
-  go.addEventListener('click', () => advance(clean, right, total), { once: true });
+  go.addEventListener('click', advance, { once: true });
   fb.append(go); fb.hidden = false;
   go.focus({ preventScroll: true });
-  requestAnimationFrame(() => { const r = go.getBoundingClientRect(); if (r.bottom > window.innerHeight - 8) go.scrollIntoView({ block: 'end', behavior: 'smooth' }); });
+  setTimeout(() => { if (!go.isConnected || fb.hidden) return; const tall = fb.offsetHeight > window.innerHeight - 16, how = still() ? 'auto' : 'smooth'; if (tall) fb.scrollIntoView({ block: 'start', behavior: how }); else if (go.getBoundingClientRect().bottom > window.innerHeight - 8) go.scrollIntoView({ block: 'end', behavior: how }); }, 250); // first the colors, then slide down to the reason
 }
-function advance(clean, right, total) {
+function advance() {
   if (t0) { S.ms += Math.min(Date.now() - t0, 120000); t0 = 0; }
-  if (R.pass === 0) { R.r += right; R.n += total; }
-  if (!clean) R.missed.push(R.list[R.pos]);
-  R.pos++;
+  R.ans = 0; R.pos++;
   if (R.pos >= R.list.length) {
     if (R.missed.length) { R.pass++; R.list = R.missed; R.missed = []; R.pos = 0; }
     else return roundDone();
@@ -1150,8 +1183,9 @@ const KICK = {
   order: ['Put in order', 'Tap what happened first. Then tap what came next, until none are left.'],
 };
 function option(text, key, cls) { const b = el('button', 'opt' + (cls ? ' ' + cls : '')); b.type = 'button'; if (key) b.append(el('span', 'k', key)); b.append(el('span', '', text)); return b; }
-function zoom(t) { const z = $('#zoom'); $('#zoomImg').src = PIX[t.pic]; $('#zoomImg').alt = t.alt; z.hidden = false; z.scrollTo(0, 0); $('#zoomX').focus(); }
-function unzoom() { $('#zoom').hidden = true; }
+function label(b, txt, cls) { const x = b.querySelector('.lab'); if (x) x.remove(); if (txt) b.append(el('span', 'lab' + (cls ? ' ' + cls : ''), txt)); }
+function zoom(t) { hold(); const z = $('#zoom'); $('#zoomImg').src = PIX[t.pic]; $('#zoomImg').alt = t.alt; z.hidden = false; z.scrollTo(0, 0); $('#zoomX').focus(); }
+function unzoom() { if ($('#zoom').hidden) return; hold(); $('#zoom').hidden = true; }
 function lock(box, rightBtn, picked) { box.querySelectorAll('.opt').forEach(b => { b.disabled = true; }); rightBtn.classList.add('right'); if (picked !== rightBtn) picked.classList.add('wrong'); }
 const DRAW = {
   tf(t, body, end) {
@@ -1161,12 +1195,13 @@ const DRAW = {
     [T, F].forEach(b => b.addEventListener('click', () => { const ok = (b === T) === t.a; lock(box, t.a ? T : F, b); end(ok, ok ? 1 : 0, 1, t.a ? 'The sentence is true.' : 'The sentence is false.'); }));
   },
   cloze(t, body, end) {
-    const p = el('p', 'ask'), parts = t.s.split('____'), gap = el('span', 'gap', ' ');
+    const p = el('p', 'ask'), parts = t.s.split('____'), gap = el('span', 'gap');
+    [t.a].concat(t.w).forEach(w => gap.append(el('span', 'ghost', w)));
     p.append(document.createTextNode(typo(parts[0])), gap, document.createTextNode(typo(parts[1] || '')));
     body.append(p);
     const box = el('div', 'opts' + (Math.max(...[t.a].concat(t.w).map(x => x.length)) <= 13 ? ' two' : ''));
     let rightBtn;
-    shuffle([t.a].concat(t.w)).forEach(w => { const b = option(w, '', 'mid'); if (w === t.a) rightBtn = b; box.append(b); b.addEventListener('click', () => { const ok = b === rightBtn; lock(box, rightBtn, b); gap.textContent = typo(t.a); gap.classList.add('full'); end(ok, ok ? 1 : 0, 1); }); });
+    shuffle([t.a].concat(t.w)).forEach(w => { const b = option(w, '', 'mid'); if (w === t.a) rightBtn = b; box.append(b); b.addEventListener('click', () => { const ok = b === rightBtn; lock(box, rightBtn, b); gap.firstChild.className = ''; gap.classList.add('full'); end(ok, ok ? 1 : 0, 1); }); });
     body.append(box);
   },
   mc(t, body, end) {
@@ -1181,8 +1216,8 @@ const DRAW = {
     body.append(box);
   },
   spot(t, body, end) {
-    const box = el('div', 'opts'); let badBtn;
-    shuffle(t.l.map((s, i) => [s, i === t.bad])).forEach(([s, bad], i) => { const b = option(s, String(i + 1)); if (bad) badBtn = b; box.append(b); b.addEventListener('click', () => { const ok = b === badBtn; box.querySelectorAll('.opt').forEach(x => { x.disabled = true; }); badBtn.classList.add('wrong'); if (!ok) b.classList.add('right'); end(ok, ok ? 1 : 0, 1, ok ? 'You found the mistake.' : 'The sentence you tapped is true. The crossed-out sentence is the mistake.'); }); });
+    const box = el('div', 'opts far lies'); let badBtn;
+    shuffle(t.l.map((s, i) => [s, i === t.bad])).forEach(([s, bad], i) => { const b = option(s, String(i + 1)); if (bad) badBtn = b; box.append(b); b.addEventListener('click', () => { const ok = b === badBtn; box.querySelectorAll('.opt').forEach(x => { x.disabled = true; }); box.querySelectorAll('.opt').forEach(x => label(x, x === badBtn ? 'Mistake' : 'True', x === badBtn ? 'ok' : '')); badBtn.classList.add('right', 'lie'); if (!ok) b.classList.add('wrong'); end(ok, ok ? 1 : 0, 1, ok ? 'You found the mistake.' : 'The sentence you tapped is true. The mistake is "' + t.l[t.bad] + '"'); }); });
     body.append(box);
   },
   sort(t, body, end) {
@@ -1190,31 +1225,39 @@ const DRAW = {
     const cards = shuffle(t.cards), card = el('div', 'card'), box = el('div', 'opts' + (t.bins.length !== 3 && Math.max(...t.bins.map(x => x.length)) <= 17 ? ' two' : ''));
     const bins = t.bins.map(name => { const b = option(name, '', 'mid'); box.append(b); return b; });
     body.append(card, box);
+    const top = el('div', 'stk'), face = el('div', 'stk'), num = el('span', 'n', ''), oops = el('span', 'fix', 'Not that box. Try again.');
+    const texts = cards.map(c => el('span', 'tx', c[0])).concat(el('span', 'tx', 'You got ' + cards.length + ' of ' + cards.length + ' right the first time.'));
+    top.append(num, oops); texts.forEach(x => face.append(x)); card.append(top, face);
+    const only = (list, one) => list.forEach(x => { x.classList.toggle('ghost', x !== one); if (x === one) x.removeAttribute('aria-hidden'); else x.setAttribute('aria-hidden', 'true'); });
     let i = 0, right = 0, missedThis = false;
-    const deal = () => { card.replaceChildren(el('span', 'n', 'Card ' + (i + 1) + ' of ' + cards.length), el('span', 'tx', cards[i][0])); card.classList.remove('in'); void card.offsetWidth; card.classList.add('in'); bins.forEach(b => { b.disabled = false; b.classList.remove('right', 'wrong'); }); missedThis = false; };
+    const deal = () => { num.textContent = 'Card ' + (i + 1) + ' of ' + cards.length; only([num, oops], num); only(texts, texts[i]); face.classList.remove('in'); void face.offsetWidth; face.classList.add('in'); bins.forEach(b => { b.disabled = false; b.classList.remove('right', 'wrong'); }); missedThis = false; hold(); };
     bins.forEach((b, bi) => b.addEventListener('click', () => {
       if (bi === cards[i][1]) {
-        if (!missedThis) { right++; tone('tap'); }
+        if (!missedThis) right++;
         i++;
-        if (i < cards.length) deal();
-        else { bins.forEach(x => { x.disabled = true; }); card.replaceChildren(el('span', 'n', 'All cards sorted'), el('span', 'tx', 'You got ' + right + ' of ' + cards.length + ' right the first time.')); end(right === cards.length, right, cards.length); }
-      } else {
-        missedThis = true; tone('bad'); b.disabled = true; b.classList.add('wrong');
-        if (!card.querySelector('.fix')) card.append(el('span', 'fix', 'Not that box. Try another one.'));
-      }
+        if (i < cards.length) { tone('tap'); deal(); b.classList.remove('yes'); void b.offsetWidth; b.classList.add('yes'); }
+        else { bins.forEach(x => { x.disabled = true; x.classList.remove('wrong'); }); num.textContent = 'All cards sorted'; texts[i].textContent = 'You got ' + right + ' of ' + cards.length + ' right the first time.'; only([num, oops], num); only(texts, texts[i]); end(right === cards.length, right, cards.length); }
+      } else { missedThis = true; tone('bad'); b.disabled = true; b.classList.add('wrong'); only([num, oops], oops); }
     }));
     deal();
   },
   order(t, body, end) {
     body.append(el('p', 'ask', t.q));
-    const placed = el('ol', 'placed'), hint = el('p', 'hint', ''), box = el('div', 'opts');
+    const box = el('div', 'opts far steps');
     let order = shuffle(t.items); while (order.every((x, i) => x === t.items[i])) order = shuffle(t.items);
     let next = 0, clean = true;
-    order.forEach(text => { const b = option(text); box.append(b); b.addEventListener('click', () => {
-      if (text === t.items[next]) { placed.append(el('li', '', text)); b.remove(); next++; hint.textContent = ''; tone('tap'); if (next === t.items.length) { hint.remove(); end(clean, clean ? 1 : 0, 1, clean ? '' : 'It is in the right order now.'); } }
-      else { clean = false; tone('bad'); hint.textContent = 'Not yet. Something else comes before that one.'; b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 600); }
-    }); });
-    body.append(placed, hint, box);
+    const all = order.map(text => { const b = option(text, '\u00a0'); box.append(b); b.addEventListener('click', () => {
+      all.forEach(x => label(x));
+      if (text === t.items[next]) {
+        b.firstChild.textContent = String(++next); b.disabled = true; b.classList.add('right');
+        if (next < t.items.length) { tone('tap'); return; }
+        const from = all.map(x => x.getBoundingClientRect().top);
+        t.items.forEach(x => box.append(all[order.indexOf(x)]));
+        if (!still()) all.forEach((x, i) => { const d = from[i] - x.getBoundingClientRect().top; if (d && x.animate) x.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 500, easing: 'ease-in-out' }); });
+        end(clean, clean ? 1 : 0, 1, clean ? '' : 'Now they are in the right order.');
+      } else { clean = false; tone('bad'); label(b, 'Not yet', 'no'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 600); }
+    }); return b; });
+    body.append(box);
   },
 };
 
@@ -1276,7 +1319,7 @@ let armed = 0;
 $('#resetBtn').addEventListener('click', e => {
   const b = e.currentTarget;
   if (Date.now() - armed < 5000) { const keep = { snd: S.snd, mus: S.mus, big: S.big }; S = Object.assign(fresh(), keep); armed = 0; save(); b.classList.remove('warn'); b.textContent = 'Start over'; drawHome(); return; }
-  armed = Date.now(); b.classList.add('warn'); b.textContent = 'Tap again to erase everything';
+  armed = Date.now(); hold(700); b.classList.add('warn'); b.textContent = 'Tap again to erase everything';
   setTimeout(() => { if (armed && Date.now() - armed >= 5000) { armed = 0; b.classList.remove('warn'); b.textContent = 'Start over'; } }, 5100);
 });
 $('#checkBtn').addEventListener('click', () => { $('#ckRes').hidden = true; tint(null); show('check'); });
@@ -1289,12 +1332,14 @@ function runCheck() {
 $('#ckGo').addEventListener('click', runCheck);
 $('#ckCode').addEventListener('keydown', e => { if (e.key === 'Enter') runCheck(); });
 document.addEventListener('keydown', e => {
-  if ($('#play').hidden || !$('#zoom').hidden || e.target.tagName === 'INPUT') return;
-  if (e.key === 'Enter' || e.key === ' ') { const n = $('#nextBtn'); if (n && !$('#fb').hidden) { e.preventDefault(); n.click(); } return; }
-  const live = [...document.querySelectorAll('#taskBody .opt:not(:disabled)')];
-  let i = '1234'.indexOf(e.key); if (i < 0) i = 'abcd'.indexOf(e.key.toLowerCase());
-  if (live.length === 2 && live[0].textContent === 'True') { if (e.key.toLowerCase() === 't') i = 0; if (e.key.toLowerCase() === 'f') i = 1; }
-  if (i >= 0 && live[i] && $('#fb').hidden) live[i].click();
+  if ($('#play').hidden || !$('#zoom').hidden || e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return;
+  const enter = e.key === 'Enter' || e.key === ' ', n = $('#nextBtn'), on = e.target.closest && e.target.closest('button');
+  if (e.repeat) { if (enter) e.preventDefault(); return; } // a key held down counts one time
+  if (enter) { if (n && !$('#fb').hidden && (!on || on === n)) { e.preventDefault(); if (performance.now() >= holdTo) n.click(); } return; }
+  const all = [...document.querySelectorAll('#taskBody .opts .opt')], c = String(e.key).toLowerCase(); // key 1 is always the first box, even after a wrong try
+  let i = '12345'.indexOf(c); if (i < 0) i = 'abcde'.indexOf(c);
+  if (all.length === 2 && all[0].textContent === 'True') { if (c === 't') i = 0; if (c === 'f') i = 1; }
+  if (i >= 0 && all[i] && !all[i].disabled && $('#fb').hidden && performance.now() >= holdTo) all[i].click();
 });
 $('#zoomX').addEventListener('click', unzoom); $('#zoomImg').addEventListener('click', unzoom);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') unzoom(); });
@@ -1304,9 +1349,17 @@ $('#credits').append(el('li', '', 'The old pictures are in the public domain. Ma
 
 /* ---------- start ---------- */
 function start(data) {
-  S = (data && data.v === 1) ? Object.assign(fresh(), data) : (load() || fresh());
-  if (location.hash === '#check') { drawHome(); show('check'); } else goHome();
+  const kept = load(); S = (data && data.v === 1) ? Object.assign(fresh(), data) : (kept || fresh()); R = null;
+  let at = ''; try { at = sessionStorage.getItem(KEY + '.at') || ''; } catch (e) {}
+  if (location.hash === '#check') { drawHome(); show('check'); return; }
+  goHome();
+  const [id, n] = at.split('.'); if (S.runs[at] && stopBy(id)) { openStop(id); if (S.runs[at]) startRound(id, n ? n - 1 : 0); } // the page reloaded in the middle of a round
+  holdTo = 0;
 }
+/* A student can have the game open in two tabs. When the other tab has saved something newer, this one picks it up instead of writing over it. */
+function catchUp() { let now = null; try { now = localStorage.getItem(KEY); } catch (e) {} if (now && now !== seen) start(); }
+window.addEventListener('storage', catchUp); window.addEventListener('pageshow', catchUp);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) catchUp(); });
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => S);
 if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
