@@ -95,7 +95,12 @@ body.playing .pop{display:none}
 <style>
 .how{margin:1.2rem 0 0;background:var(--how);border-radius:.9rem;padding:1rem 1.1rem 1rem}
 .how h2,.sec{font:900 1.5rem/1.1 var(--f);margin:0 0 .55rem;letter-spacing:-.01em}
-.how ol{margin:0;padding-left:1.4rem;display:grid;gap:.4rem}
+.how summary{display:flex;justify-content:space-between;align-items:center;gap:.8rem;cursor:pointer;list-style:none}
+.how summary::-webkit-details-marker{display:none}
+.how summary::after{content:"";flex:none;width:.62rem;height:.62rem;margin:0 .35rem .3rem 0;border:solid currentColor;border-width:0 .2rem .2rem 0;transform:rotate(45deg)}
+.how[open] summary::after{transform:rotate(225deg);margin-bottom:-.3rem}
+.how summary h2{margin:0}
+.how ol{margin:.6rem 0 0;padding-left:1.4rem;display:grid;gap:.4rem}
 .how li::marker{font-weight:900}
 .how p{margin:.7rem 0 0;font-size:1rem;line-height:1.45}
 .who{display:flex;flex-direction:column;gap:.35rem;margin:1.4rem 0 0}
@@ -137,27 +142,28 @@ li.end .stop::before{bottom:50%}
 .credits summary{cursor:pointer;font-weight:700;padding:.4rem 0}
 .credits ul{margin:.3rem 0 0;padding-left:1.2rem}
 .credit{margin:1rem 0 0;font-size:.95rem;color:var(--ink2)}
-.go{display:block;width:100%;min-height:3.4rem;background:var(--c,var(--ink));color:var(--goink,var(--bg));border:0;border-radius:.7rem;font:900 1.22rem/1.15 var(--f);padding:.95rem 1rem .8rem}
+.go{display:block;width:100%;text-wrap:balance;min-height:3.4rem;background:var(--c,var(--ink));color:var(--goink,var(--bg));border:0;border-radius:.7rem;font:900 1.22rem/1.15 var(--f);padding:.95rem 1rem .8rem}
 .go:active{opacity:.85}
 .go.line{background:none;color:var(--ink);border:2px solid var(--ink)}
 @media (max-width:350px){.bar .mus{display:none}html.big .opts.two{grid-template-columns:1fr}.stop{grid-template-columns:2.5rem minmax(0,1fr)}.stop img{display:none}}
 html.big .stop{grid-template-columns:2.5rem minmax(0,1fr)} html.big .stop img{display:none}
 </style>
 <main id="home">
-  <section class="how" aria-labelledby="howH">
-    <h2 id="howH">How to play</h2>
+  <details class="how" id="how" open>
+    <summary><h2>How to play</h2></summary>
     <ol>
       <li><b>Pick a stop.</b> Each stop is one part of the review sheet.</li>
       <li><b>Play Round 1.</b> After each answer, you see why.</li>
-      <li><b>Miss one?</b> It comes back at the end of the round, so you can try again.</li>
+      <li><b>Miss one?</b> It comes back at the end of the round. It is also saved, so you can practice it again later.</li>
       <li><b>Finish Round 1 of all 11 stops.</b> You get a ticket with your score and a code. Take a screenshot of it for Mr. Bassin.</li>
       <li><b>Want more?</b> Rounds 2 and 3 can raise your score. They never lower it.</li>
     </ol>
     <p>There are 372 questions. A round takes about 5 minutes, so do two or three rounds a day. There is no timer, and your place is saved on this device.</p>
-  </section>
+  </details>
   <label class="who" for="nameIn"><span class="lab">Your name</span>
     <input class="field" id="nameIn" type="text" autocomplete="name" autocapitalize="words" spellcheck="false" maxlength="40" placeholder="First and last name"></label>
   <div class="ready" id="readyBox" hidden><p>You finished all 11 stops.</p><button class="go" id="toFinal" type="button">See my ticket</button></div>
+  <button class="rd redo" id="redo" type="button" hidden><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.500 12A7.500 7.500 0 1 1 16.600 6.050"/><path d="M17.400 1.900L17 6.500L12.400 6.100"/></svg></span><b>Practice what you missed</b><span class="s" id="redoGo">Start</span><span class="sub" id="redoSub"></span></button>
   <h2 class="sec">The 11 stops</h2>
   <p class="tally" id="tally">0 of 11 stops done</p>
   <ol class="stops" id="stopList"></ol>
@@ -194,6 +200,13 @@ html.big .stop{grid-template-columns:2.5rem minmax(0,1fr)} html.big .stop img{di
 .rd.next .sub,.rd.next .s{color:#fff}
 .rd.next .n{background:#fff;color:#2A1230;border-color:#fff}
 .rd:active{opacity:.85}
+.redo{--c:var(--l3);margin:1.5rem 0 0}
+.redo .n{color:var(--c)}
+.redo svg{width:1.35rem;height:1.35rem;margin-top:-.12rem}
+.redo .s{color:var(--c)}
+.redo .sub{text-wrap:pretty}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .redo :is(.n,.s){color:var(--ink)}}
+:root[data-theme="dark"] .redo :is(.n,.s){color:var(--ink)}
 .intro .heads{background:var(--how);border-radius:.6rem;padding:.65rem .85rem .55rem;font-weight:700}
 </style>
 <main id="intro" class="intro" hidden></main>
@@ -921,7 +934,7 @@ const waitLine = (d, long) => 'We ' + d.wait.verb + ' this' + (long ? ' in class
 const stopBy = id => STOPS.find(d => d.id === id);
 
 /* ---------- saved state ---------- */
-const fresh = () => ({ v: 1, name: '', d: {}, runs: {}, ms: 0, snd: true, mus: true, big: false, fin: 0 });
+const fresh = () => ({ v: 1, name: '', d: {}, runs: {}, miss: [], ms: 0, snd: true, mus: true, big: false, fin: 0 });
 let S = fresh(), R = null, t0 = 0;
 let seen = null; // the saved game as this tab last saw it
 function load() { try { seen = localStorage.getItem(KEY); const o = JSON.parse(seen || 'null'); if (o && o.v === 1) return Object.assign(fresh(), o); } catch (e) {} return null; }
@@ -942,6 +955,12 @@ function stopScore(d) {
 }
 function overall() { let s = 0, w = 0; STOPS.forEach(d => { const a = S.d[d.id]; if (a) { const x = stopScore(d); s += a.n * x.r / x.n; w += a.n; } }); return w ? Math.round(100 * s / w) : 0; }
 const pct = x => Math.round(100 * x.r / x.n);
+/* Practice: S.miss is the list of questions missed on a first try, oldest first, each one written as stop.round.question.
+   Getting one right on a first try, in practice or in its own round, takes it off the list. Practice never touches a score. */
+const PRACTICE = 12;
+const taskAt = k => { const [id, r, q] = String(k).split('.'), d = stopBy(id); return d && d.rounds[r] ? d.rounds[r][q] : null; };
+const where = () => { const q = R.list[R.pos]; if (R.id !== 'miss') return [stopBy(R.id), R.rd, q]; const p = q.split('.'); return [stopBy(p[0]), +p[1], +p[2]]; };
+const many = (n, one) => n + ' ' + one + (n === 1 ? '' : 's');
 
 /* ---------- sound effects: short tones made in the page ---------- */
 let AC = null;
@@ -1051,7 +1070,7 @@ function drawHome() {
       line = d.line; const g = el('li', 'grp'); g.style.setProperty('--c', color(d));
       const n = STOPS.filter(x => x.line === line).length; g.append(el('span', '', LINES[line][0]), el('span', '', n === 1 ? '' : n + ' stops')); list.append(g);
     }
-    const b = btn('stop' + (rec ? ' is-done' : '') + (run ? ' is-going' : ''), null, () => { tone('tap'); openStop(d.id); });
+    const b = btn('stop s-' + d.id + (rec ? ' is-done' : '') + (run ? ' is-going' : ''), null, () => { tone('tap'); openStop(d.id); });
     b.disabled = locked;
     let st = d.rounds.flat().length + ' questions';
     if (locked) st = 'Opens after Round 1 of stops 1 to ' + (N - 1);
@@ -1062,6 +1081,10 @@ function drawHome() {
     b.append(el('span', 'num', String(i + 1)), t, pic(d.id));
     const li = document.createElement('li'); li.style.setProperty('--c', color(d)); if (!STOPS[i + 1] || STOPS[i + 1].line !== d.line) li.className = 'end'; li.append(b); list.append(li);
   });
+  const left = S.miss.length, prac = S.runs.miss;
+  $('#redo').hidden = !left && !prac; $('#redoGo').textContent = prac ? 'Keep going' : 'Start';
+  $('#redoSub').textContent = (prac ? 'You are on question ' + Math.min(prac.pos + (prac.ans ? 2 : 1), prac.list.length) + ' of ' + prac.list.length + '.' : many(left, 'question') + (left > PRACTICE ? ', ' + PRACTICE + ' at a time.' : '.')) + (left === 1 ? ' Get it right' : ' Get one right') + ' and it comes off this list. Your score does not change.';
+  const how = $('#how'), begun = String(!!(Object.keys(S.d).length || Object.keys(S.runs).length)); if (how.dataset.begun !== begun) { how.dataset.begun = begun; how.open = begun === 'false'; } // once a student has started, the directions fold up
   const rounds = allRounds();
   $('#tally').textContent = !rounds ? NQ + ' questions. Start with any stop you like.' : done + ' of ' + N + ' stops done, ' + rounds + ' of ' + NR + ' rounds. ' + (rounds === NR ? 'You finished every round.' : done === N ? 'More rounds can raise your score.' : 'Keep going.');
   $('#readyBox').hidden = !allDone();
@@ -1072,12 +1095,13 @@ function drawHome() {
   musicSync();
 }
 function pips(d) { const p = el('span', 'pips'); p.setAttribute('aria-hidden', 'true'); d.rounds.forEach((_, i) => { const x = document.createElement('i'); if (S.d[rk(d.id, i)]) x.className = 'on'; p.append(x); }); return p; }
-function goHome() { drawHome(); show('home'); }
+let from = ''; // the stop the student was just in: the list opens there, not at the top of the page
+function goHome() { drawHome(); show('home'); const row = from === 'miss' ? $('#redo') : from ? $('.s-' + from) : null; from = ''; if (row && !row.hidden) row.scrollIntoView({ block: 'center' }); }
 
 /* ---------- a stop and its rounds ---------- */
 function sign(d) { const s = el('div', 'sign'); s.append(el('i', '', String(STOPS.indexOf(d) + 1)), el('h2', '', d.name)); return s; }
 function openStop(id) { // the stop's picture and its three rounds. A round in progress picks up where the student left off.
-  const d = stopBy(id), box = $('#intro'); box.replaceChildren(); tint(id);
+  const d = stopBy(id), box = $('#intro'); box.replaceChildren(); tint(id); from = id;
   d.rounds.forEach((tasks, i) => { const run = S.runs[rk(id, i)]; if (run && run.list.some(q => q >= tasks.length)) delete S.runs[rk(id, i)]; });
   const fig = document.createElement('figure'); fig.append(pic(id), el('figcaption', '', LOOK[id].cap));
   box.append(sign(d)); if (early(d)) box.append(el('p', 'heads', waitLine(d, true)));
@@ -1096,13 +1120,18 @@ function openStop(id) { // the stop's picture and its three rounds. A round in p
 function startRound(id, i) {
   const k = rk(id, i);
   R = S.runs[k] || { id, rd: i, pass: 0, list: stopBy(id).rounds[i].map((_, q) => q), pos: 0, missed: [], r: 0, n: 0 };
-  R.rd = i; R.s = R.s || 1 + Math.floor(Math.random() * 1e9); S.runs[k] = R; save(); tint(id);
-  show('play'); if (R.ans) advance(); else drawTask(); // the last question was answered already: go on to the next one
+  R.rd = i; S.runs[k] = R; from = id; enter();
 }
+function startPractice() { // up to 12 at a time, the oldest misses first, in a mixed order
+  roll = Math.random; R = S.runs.miss || { id: 'miss', rd: 0, pass: 0, list: shuffle(S.miss.slice(0, PRACTICE)), pos: 0, missed: [], r: 0, n: 0 };
+  if (!R.list.length) { R = null; return goHome(); }
+  S.runs.miss = R; from = 'miss'; enter();
+}
+function enter() { if (R.id !== 'miss') tint(R.id); R.s = R.s || 1 + Math.floor(Math.random() * 1e9); save(); show('play'); if (R.ans) advance(); else drawTask(); } // if the last question was answered already, go on to the next one
 function drawTask() {
-  const d = stopBy(R.id), task = d.rounds[R.rd][R.list[R.pos]];
+  const [d, rd, q] = where(), task = d.rounds[rd][q]; tint(d.id);
   $('#stopName').textContent = typo(d.name);
-  $('#count').textContent = 'Round ' + (R.rd + 1) + (R.pass ? ', second try ' : ', question ') + (R.pos + 1) + ' of ' + R.list.length;
+  $('#count').textContent = (R.id === 'miss' ? 'Practice' : 'Round ' + (R.rd + 1)) + (R.pass ? ', second try ' : ', question ') + (R.pos + 1) + ' of ' + R.list.length;
   const m = $('#meter'); m.replaceChildren();
   R.list.forEach((_, i) => { const s = document.createElement('i'); if (i < R.pos) s.className = 'on'; else if (i === R.pos) s.className = 'now'; m.append(s); });
   const kind = task.pic ? 'pic' : task.read ? 'read' : task.clues ? 'who' : task.odd ? 'odd' : task.t, k = $('#kick'); k.replaceChildren(el('span', 'tag', KICK[kind][0]));
@@ -1115,7 +1144,11 @@ function drawTask() {
   window.scrollTo(0, 0);
 }
 function verdict(task, clean, right, total, line) {
-  if (R.pass === 0) { R.r += right; R.n += total; }
+  if (R.pass === 0) {
+    const [d, rd, q] = where(), k = d.id + '.' + rd + '.' + q, prac = R.id === 'miss';
+    R.r += prac ? (clean ? 1 : 0) : right; R.n += prac ? 1 : total;
+    S.miss = S.miss.filter(x => x !== k); if (!clean) S.miss.push(k);
+  }
   if (!clean) R.missed.push(R.list[R.pos]);
   R.ans = 1; save(); hold(); // counted now, so leaving before "Next question" can't undo it
   tone(clean ? 'ok' : 'bad');
@@ -1127,7 +1160,7 @@ function verdict(task, clean, right, total, line) {
   fb.append(el('p', '', task.y));
   if (!clean) fb.append(el('p', 'note', 'You will see this one again later.'));
   const last = R.pos === R.list.length - 1 && R.missed.length === 0;
-  const go = el('button', 'go', last ? 'Finish this round' : 'Next question'); go.type = 'button'; go.id = 'nextBtn';
+  const go = el('button', 'go', last ? (R.id === 'miss' ? 'Finish practice' : 'Finish this round') : 'Next question'); go.type = 'button'; go.id = 'nextBtn';
   go.addEventListener('click', advance, { once: true });
   fb.append(go); fb.hidden = false;
   go.focus({ preventScroll: true });
@@ -1138,11 +1171,21 @@ function advance() {
   R.ans = 0; R.pos++;
   if (R.pos >= R.list.length) {
     if (R.missed.length) { R.pass++; R.list = R.missed; R.missed = []; R.pos = 0; }
-    else return roundDone();
+    else return R.id === 'miss' ? practiceDone() : roundDone();
   }
   save(); drawTask();
 }
 function track() { const t = el('div', 'track'); t.setAttribute('aria-hidden', 'true'); STOPS.forEach(x => { const i = document.createElement('i'); i.style.setProperty('--c', color(x)); if (S.d[x.id]) i.className = 'on'; t.append(i); }); return t; }
+function practiceDone() {
+  const box = $('#done'), r = R.r, n = R.n, left = S.miss.length; delete S.runs.miss; save(); tone('press'); tint(null); box.replaceChildren();
+  const sc = el('p', 'score'); sc.append(el('b', '', r + ' of ' + n), el('span', '', 'right the first time'));
+  box.append(el('h2', '', 'Practice is done.'), sc);
+  if (r) box.append(el('p', '', r === 1 ? 'That one is off your list.' : 'Those ' + r + ' are off your list.'));
+  box.append(el('p', '', left ? 'You have ' + many(left, 'question') + ' left to practice.' : 'Your list is empty now.'));
+  if (left) box.append(btn('go', 'Keep practicing', startPractice));
+  box.append(btn(left ? 'go line' : 'go', 'Back to all stops', goHome));
+  R = null; show('done');
+}
 function roundDone() {
   const d = stopBy(R.id), i = R.rd, k = rk(d.id, i), now = { r: R.r, n: R.n }, old = S.d[k], left = d.rounds.length;
   const best = !old || now.r / now.n > old.r / old.n;
@@ -1165,6 +1208,7 @@ function roundDone() {
   if (allDone()) { box.append(btn('go', 'See my ticket', drawFinal)); if (more >= 0) box.append(goMore('go line')); }
   else if (i === 0 && next) { box.append(goNext('go')); if (more >= 0) box.append(goMore('go line')); }
   else { if (more >= 0) box.append(goMore('go')); if (next) box.append(goNext(more >= 0 ? 'go line' : 'go')); }
+  if (S.miss.length) box.append(btn('go line', 'Practice what you missed: ' + many(S.miss.length, 'question'), startPractice));
   box.append(btn('go line', 'Back to all stops', goHome));
   R = null; show('done');
 }
@@ -1310,6 +1354,7 @@ function drawFinal() {
 /* ---------- buttons ---------- */
 $('#nameIn').addEventListener('input', e => { S.name = e.target.value; save(); });
 $('#toFinal').addEventListener('click', drawFinal);
+$('#redo').addEventListener('click', () => { tone('tap'); startPractice(); });
 $('#backBtn').addEventListener('click', () => { t0 = 0; save(); R = null; goHome(); });
 $('#musBtn').addEventListener('click', musicToggle);
 $('#musBar').addEventListener('click', musicToggle);
@@ -1350,10 +1395,11 @@ $('#credits').append(el('li', '', 'The old pictures are in the public domain. Ma
 /* ---------- start ---------- */
 function start(data) {
   const kept = load(); S = (data && data.v === 1) ? Object.assign(fresh(), data) : (kept || fresh()); R = null;
+  S.miss = (Array.isArray(S.miss) ? S.miss : []).filter(taskAt); if (S.runs.miss && !(S.runs.miss.list || []).every(taskAt)) delete S.runs.miss;
   let at = ''; try { at = sessionStorage.getItem(KEY + '.at') || ''; } catch (e) {}
   if (location.hash === '#check') { drawHome(); show('check'); return; }
   goHome();
-  const [id, n] = at.split('.'); if (S.runs[at] && stopBy(id)) { openStop(id); if (S.runs[at]) startRound(id, n ? n - 1 : 0); } // the page reloaded in the middle of a round
+  const [id, n] = at.split('.'); if (at === 'miss' && S.runs.miss) startPractice(); else if (S.runs[at] && stopBy(id)) { openStop(id); if (S.runs[at]) startRound(id, n ? n - 1 : 0); } // the page reloaded in the middle of a round
   holdTo = 0;
 }
 /* A student can have the game open in two tabs. When the other tab has saved something newer, this one picks it up instead of writing over it. */
