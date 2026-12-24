@@ -46,7 +46,11 @@ img{max-width:100%;display:block}
 .train{animation:arrive 2.4s cubic-bezier(.16,.8,.3,1) both}
 @keyframes arrive{from{transform:translateX(-820px)}to{transform:none}}
 body.playing .hero{display:none}
+.pop{display:block;background:var(--l3);color:#fff;text-align:center;text-wrap:balance;text-decoration:none;font:700 1.02rem/1.4 var(--f);padding:.85rem 1rem .75rem}
+.pop b{display:block;font:900 1.25rem/1.2 var(--f);text-decoration:underline;text-underline-offset:.2em;margin-bottom:.15rem}
+body.playing .pop{display:none}
 </style>
+<a class="pop" id="pop" target="_blank" rel="noopener" hidden><b>Open the game in its own tab</b>It is bigger there, and your place is saved.</a>
 <header class="hero">
   <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient></defs>
@@ -1308,6 +1312,8 @@ if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
 window.GAME = { STOPS, makeCode, readCode, state: () => S, music: Music };
 
 })();
+/* Schoology shows a link inside a frame, and iPhones forget games saved in a frame. So there the page offers to open in its own tab. */
+try { if (window.top !== window && /(^|\.)github\.io$/.test(location.hostname)) { const a = document.getElementById('pop'); a.href = location.origin + location.pathname; a.hidden = false; } } catch (e) {}
 </script>
 </body>
 </html>
